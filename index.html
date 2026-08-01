@@ -82,6 +82,13 @@
             border-color: var(--primary);
         }
 
+        input[readonly] {
+            background-color: #e9ecef;
+            color: #495057;
+            cursor: not-allowed;
+            font-weight: 600;
+        }
+
         .btn-group {
             display: flex;
             flex-direction: column;
@@ -229,8 +236,13 @@
     </div>
 
     <div class="form-group">
-        <label for="targetWeight">Target Body Weight (grams)</label>
-        <input type="number" id="targetWeight" value="1488" min="50" step="10">
+        <label for="targetWeeks">Rearing Duration (Weeks 1-18)</label>
+        <input type="number" id="targetWeeks" value="18" min="1" max="18" step="1">
+    </div>
+
+    <div class="form-group">
+        <label for="autoBodyWeight">Expected Body Weight Target (Auto-generated)</label>
+        <input type="text" id="autoBodyWeight" readonly value="1488 g">
     </div>
 
     <div class="btn-group">
@@ -247,16 +259,16 @@
                 <div class="metric-value" id="resWeeks">-</div>
             </div>
             <div class="metric">
+                <div class="metric-title">Target Body Weight</div>
+                <div class="metric-value" id="resWeight">-</div>
+            </div>
+            <div class="metric">
                 <div class="metric-title">Total Feed Required</div>
                 <div class="metric-value" id="resTotalFeed">-</div>
             </div>
             <div class="metric">
                 <div class="metric-title">Total 25kg Bags</div>
                 <div class="metric-value" id="resBags">-</div>
-            </div>
-            <div class="metric">
-                <div class="metric-title">Est. Cumulative Feed/Bird</div>
-                <div class="metric-value" id="resCumFeed">-</div>
             </div>
         </div>
 
@@ -276,13 +288,13 @@
         </ul>
 
         <div class="note">
-            * Calculations reflect cumulative intake per bird mapped directly to target weight targets. Bag counts are rounded up to the nearest whole 25kg bag per feeding stage.
+            * Calculations reflect cumulative intake per bird up to the specified week duration. Bag counts are rounded up to the nearest whole 25kg bag per feeding stage.
         </div>
     </div>
 </div>
 
 <script>
-    // Updated Price Constants per 25kg bag
+    // Price Constants per 25kg bag
     const PRICES = {
         ChickMash: 16000,
         GrowerMash: 13400,
@@ -313,28 +325,41 @@
 
     let currentSummary = null;
 
+    function getWeekData(weekNum) {
+        const clampedWeek = Math.max(1, Math.min(weekNum, 18));
+        return LAYER_REARING_DATA.find(w => w.week === clampedWeek) || LAYER_REARING_DATA[17];
+    }
+
+    function syncBodyWeight() {
+        const weekInput = parseInt(document.getElementById('targetWeeks').value) || 18;
+        const weekData = getWeekData(weekInput);
+        document.getElementById('autoBodyWeight').value = `${weekData.bodyWeightG} g`;
+    }
+
     function formatCurrency(amount) {
         return '₦' + amount.toLocaleString('en-NG');
     }
 
     function calculateSummary() {
         const numBirds = parseInt(document.getElementById('numBirds').value) || 0;
-        const targetWeight = parseInt(document.getElementById('targetWeight').value) || 0;
+        let targetWeeks = parseInt(document.getElementById('targetWeeks').value) || 0;
 
-        if (numBirds <= 0 || targetWeight <= 0) {
-            alert('Please enter valid positive values for Number of Birds and Target Weight.');
+        if (numBirds <= 0) {
+            alert('Please enter a valid number of birds.');
             return;
         }
 
-        let closestWeekEntry = LAYER_REARING_DATA.reduce((prev, curr) => {
-            return (Math.abs(curr.bodyWeightG - targetWeight) < Math.abs(prev.bodyWeightG - targetWeight)) ? curr : prev;
-        });
+        if (targetWeeks <= 0 || targetWeeks > 18) {
+            alert('Please enter a duration between 1 and 18 weeks.');
+            return;
+        }
 
-        const targetWeek = closestWeekEntry.week;
+        const targetWeekData = getWeekData(targetWeeks);
+        const expectedWeight = targetWeekData.bodyWeightG;
 
         let chickMashG = 0, growerMashG = 0, layerMashG = 0;
 
-        LAYER_REARING_DATA.filter(w => w.week <= targetWeek).forEach(w => {
+        LAYER_REARING_DATA.filter(w => w.week <= targetWeeks).forEach(w => {
             const weeklyFeedPerBirdG = w.feedIntakeGDay * 7;
             const totalWeeklyFeedG = weeklyFeedPerBirdG * numBirds;
 
@@ -367,8 +392,8 @@
 
         currentSummary = {
             numBirds,
-            targetWeight,
-            targetWeek,
+            targetWeeks,
+            expectedWeight,
             totalFeedKg: totalFeedKg.toFixed(1),
             totalBags25kg,
             cumFeedPerBird: (totalFeedKg / numBirds).toFixed(2),
@@ -384,10 +409,10 @@
             totalCost
         };
 
-        document.getElementById('resWeeks').innerText = `${targetWeek} Weeks (${targetWeek * 7} Days)`;
+        document.getElementById('resWeeks').innerText = `${targetWeeks} Wks (${targetWeeks * 7} Days)`;
+        document.getElementById('resWeight').innerText = `${expectedWeight} g`;
         document.getElementById('resTotalFeed').innerText = `${totalFeedKg.toFixed(1)} KG`;
         document.getElementById('resBags').innerText = `${totalBags25kg} Bags`;
-        document.getElementById('resCumFeed').innerText = `${currentSummary.cumFeedPerBird} KG`;
 
         document.getElementById('resChickMash').innerText = `${chickMashKg.toFixed(1)} KG (${chickMashBags} bags)`;
         document.getElementById('resGrowerMash').innerText = `${growerMashKg.toFixed(1)} KG (${growerMashBags} bags)`;
@@ -412,7 +437,8 @@
         const text = `*Hendrix Layer Rearing Plan*
 ---------------------------
 - Birds: ${currentSummary.numBirds.toLocaleString()}
-- Target Duration: Week ${currentSummary.targetWeek} (${currentSummary.targetWeek * 7} Days)
+- Target Duration: Week ${currentSummary.targetWeeks} (${currentSummary.targetWeeks * 7} Days)
+- Target Weight: ${currentSummary.expectedWeight}g
 - Total Feed: ${currentSummary.totalFeedKg} KG (${currentSummary.totalBags25kg} x 25kg bags)
 - Cum. Feed / Bird: ${currentSummary.cumFeedPerBird} KG
 ---------------------------
@@ -432,8 +458,13 @@ COST BREAKDOWN:
         window.location.href = `whatsapp://send?text=${encodedText}`;
     }
 
+    // Dynamic listener on week duration input
+    document.getElementById('targetWeeks').addEventListener('input', syncBodyWeight);
     document.getElementById('btnGenerate').addEventListener('click', calculateSummary);
     document.getElementById('btnWhatsApp').addEventListener('click', shareWhatsApp);
+
+    // Initial sync on load
+    syncBodyWeight();
 </script>
 
 </body>
