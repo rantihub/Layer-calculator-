@@ -1,0 +1,448 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hendrix Layer Feed & Production Planner</title>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --bg: #f4f6f8;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --accent: #25D366;
+            --border: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            padding: 20px 10px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 650px;
+            width: 100%;
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 12px;
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 1.5rem;
+        }
+
+        header p {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+            margin-bottom: 24px;
+        }
+
+        @media (min-width: 480px) {
+            .btn-group {
+                flex-direction: row;
+            }
+        }
+
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .btn-calc {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-whatsapp {
+            background-color: var(--accent);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .summary-card {
+            display: none; 
+            background: #f9fbf9;
+            border: 1px solid #d4edda;
+            border-radius: 8px;
+            padding: 18px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .summary-card h2 {
+            font-size: 1.1rem;
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #c3e6cb;
+            padding-bottom: 6px;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .metric {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        .metric-title {
+            font-size: 0.75rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-top: 2px;
+        }
+
+        .breakdown-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            margin-top: 16px;
+        }
+
+        .breakdown-list {
+            list-style: none;
+        }
+
+        .breakdown-list li {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            padding: 6px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breakdown-list li:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-list li.total-row {
+            border-top: 2px solid var(--primary);
+            border-bottom: none;
+            padding-top: 10px;
+            margin-top: 4px;
+            font-size: 1rem;
+            color: var(--primary-dark);
+        }
+
+        .note {
+            font-size: 0.75rem;
+            color: #777;
+            margin-top: 12px;
+            font-style: italic;
+            line-height: 1.3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Hendrix Layer Feed & Production Planner</h1>
+        <p>Based on Hendrix Layer Rearing Performance Program (18-Week Cycle)</p>
+    </header>
+
+    <div class="form-group">
+        <label for="numBirds">Number of Birds</label>
+        <input type="number" id="numBirds" value="500" min="1" step="1">
+    </div>
+
+    <div class="form-group">
+        <label for="targetWeight">Target Body Weight (grams)</label>
+        <input type="number" id="targetWeight" value="1488" min="50" step="10">
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-calc" id="btnGenerate">Generate Detailed Summary</button>
+        <button class="btn-whatsapp" id="btnWhatsApp">Share Summary via WhatsApp</button>
+    </div>
+
+    <div class="summary-card" id="summaryCard">
+        <h2>Cycle Summary</h2>
+
+        <div class="metric-grid">
+            <div class="metric">
+                <div class="metric-title">Target Duration</div>
+                <div class="metric-value" id="resWeeks">-</div>
+            </div>
+            <div class="metric">
+                <div class="metric-title">Total Feed Required</div>
+                <div class="metric-value" id="resTotalFeed">-</div>
+            </div>
+            <div class="metric">
+                <div class="metric-title">Total 25kg Bags</div>
+                <div class="metric-value" id="resBags">-</div>
+            </div>
+            <div class="metric">
+                <div class="metric-title">Est. Cumulative Feed/Bird</div>
+                <div class="metric-value" id="resCumFeed">-</div>
+            </div>
+        </div>
+
+        <div class="breakdown-title">Feed Stage Quantities</div>
+        <ul class="breakdown-list">
+            <li><span>Chicks Mash (Weeks 1-8):</span> <strong id="resChickMash">-</strong></li>
+            <li><span>Grower Mash (Weeks 9-16):</span> <strong id="resGrowerMash">-</strong></li>
+            <li><span>Layer Mash / Pre-Lay (Weeks 17+):</span> <strong id="resLayerMash">-</strong></li>
+        </ul>
+
+        <div class="breakdown-title">Cost Breakdown (25kg Bags @ Price)</div>
+        <ul class="breakdown-list">
+            <li><span>Chicks Mash (@ ₦20,500/bag):</span> <strong id="costChickMash">₦0</strong></li>
+            <li><span>Grower Mash (@ ₦18,800/bag):</span> <strong id="costGrowerMash">₦0</strong></li>
+            <li><span>Layer Mash / Pre-Lay (@ ₦19,500/bag):</span> <strong id="costLayerMash">₦0</strong></li>
+            <li class="total-row"><span>Total Feed Value (Cost):</span> <strong id="resTotalCost">₦0</strong></li>
+        </ul>
+
+        <div class="note">
+            * Calculations reflect cumulative intake per bird mapped directly to target weight targets. Bag counts are rounded up to the nearest whole 25kg bag per feeding stage.
+        </div>
+    </div>
+</div>
+
+<script>
+    // Price Constants per 25kg bag (Adjustable if needed)
+    const PRICES = {
+        ChickMash: 20500,
+        GrowerMash: 18800,
+        LayerMash: 19500
+    };
+
+    // Digitized Layer Rearing Performance Data (from reference chart)
+    const LAYER_REARING_DATA = [
+        { week: 1, days: "0-7", feedIntakeGDay: 11, cumFeedKg: 0.1, bodyWeightG: 60, stage: "ChickMash" },
+        { week: 2, days: "8-14", feedIntakeGDay: 17, cumFeedKg: 0.2, bodyWeightG: 120, stage: "ChickMash" },
+        { week: 3, days: "15-21", feedIntakeGDay: 25, cumFeedKg: 0.4, bodyWeightG: 190, stage: "ChickMash" },
+        { week: 4, days: "22-28", feedIntakeGDay: 32, cumFeedKg: 0.6, bodyWeightG: 275, stage: "ChickMash" },
+        { week: 5, days: "29-35", feedIntakeGDay: 37, cumFeedKg: 0.9, bodyWeightG: 360, stage: "ChickMash" },
+        { week: 6, days: "36-42", feedIntakeGDay: 42, cumFeedKg: 1.1, bodyWeightG: 450, stage: "ChickMash" },
+        { week: 7, days: "43-49", feedIntakeGDay: 46, cumFeedKg: 1.5, bodyWeightG: 540, stage: "ChickMash" },
+        { week: 8, days: "50-56", feedIntakeGDay: 50, cumFeedKg: 1.8, bodyWeightG: 630, stage: "ChickMash" },
+        { week: 9, days: "57-63", feedIntakeGDay: 54, cumFeedKg: 2.2, bodyWeightG: 720, stage: "GrowerMash" },
+        { week: 10, days: "64-70", feedIntakeGDay: 58, cumFeedKg: 2.6, bodyWeightG: 810, stage: "GrowerMash" },
+        { week: 11, days: "71-77", feedIntakeGDay: 61, cumFeedKg: 3.0, bodyWeightG: 900, stage: "GrowerMash" },
+        { week: 12, days: "78-84", feedIntakeGDay: 64, cumFeedKg: 3.5, bodyWeightG: 1000, stage: "GrowerMash" },
+        { week: 13, days: "85-91", feedIntakeGDay: 67, cumFeedKg: 3.9, bodyWeightG: 1095, stage: "GrowerMash" },
+        { week: 14, days: "92-98", feedIntakeGDay: 70, cumFeedKg: 4.4, bodyWeightG: 1180, stage: "GrowerMash" },
+        { week: 15, days: "99-105", feedIntakeGDay: 73, cumFeedKg: 4.9, bodyWeightG: 1265, stage: "GrowerMash" },
+        { week: 16, days: "106-112", feedIntakeGDay: 76, cumFeedKg: 5.5, bodyWeightG: 1350, stage: "GrowerMash" },
+        { week: 17, days: "113-119", feedIntakeGDay: 80, cumFeedKg: 6.0, bodyWeightG: 1425, stage: "LayerMash" },
+        { week: 18, days: "120-126", feedIntakeGDay: 87, cumFeedKg: 6.6, bodyWeightG: 1488, stage: "LayerMash" }
+    ];
+
+    let currentSummary = null;
+
+    function formatCurrency(amount) {
+        return '₦' + amount.toLocaleString('en-NG');
+    }
+
+    function calculateSummary() {
+        const numBirds = parseInt(document.getElementById('numBirds').value) || 0;
+        const targetWeight = parseInt(document.getElementById('targetWeight').value) || 0;
+
+        if (numBirds <= 0 || targetWeight <= 0) {
+            alert('Please enter valid positive values for Number of Birds and Target Weight.');
+            return;
+        }
+
+        // Find closest week entry matching target weight
+        let closestWeekEntry = LAYER_REARING_DATA.reduce((prev, curr) => {
+            return (Math.abs(curr.bodyWeightG - targetWeight) < Math.abs(prev.bodyWeightG - targetWeight)) ? curr : prev;
+        });
+
+        const targetWeek = closestWeekEntry.week;
+
+        let chickMashG = 0, growerMashG = 0, layerMashG = 0;
+
+        LAYER_REARING_DATA.filter(w => w.week <= targetWeek).forEach(w => {
+            // Weekly feed per bird = daily intake * 7 days
+            const weeklyFeedPerBirdG = w.feedIntakeGDay * 7;
+            const totalWeeklyFeedG = weeklyFeedPerBirdG * numBirds;
+
+            if (w.week <= 8) {
+                chickMashG += totalWeeklyFeedG;
+            } else if (w.week <= 16) {
+                growerMashG += totalWeeklyFeedG;
+            } else {
+                layerMashG += totalWeeklyFeedG;
+            }
+        });
+
+        const chickMashKg = chickMashG / 1000;
+        const growerMashKg = growerMashG / 1000;
+        const layerMashKg = layerMashG / 1000;
+
+        const totalFeedKg = chickMashKg + growerMashKg + layerMashKg;
+
+        // Calculate 25kg bag counts
+        const chickMashBags = Math.ceil(chickMashKg / 25);
+        const growerMashBags = Math.ceil(growerMashKg / 25);
+        const layerMashBags = Math.ceil(layerMashKg / 25);
+
+        const totalBags25kg = chickMashBags + growerMashBags + layerMashBags;
+
+        // Calculate Costs
+        const costChickMash = chickMashBags * PRICES.ChickMash;
+        const costGrowerMash = growerMashBags * PRICES.GrowerMash;
+        const costLayerMash = layerMashBags * PRICES.LayerMash;
+
+        const totalCost = costChickMash + costGrowerMash + costLayerMash;
+
+        // Save State
+        currentSummary = {
+            numBirds,
+            targetWeight,
+            targetWeek,
+            totalFeedKg: totalFeedKg.toFixed(1),
+            totalBags25kg,
+            cumFeedPerBird: (totalFeedKg / numBirds).toFixed(2),
+            chickMashKg: chickMashKg.toFixed(1),
+            chickMashBags,
+            growerMashKg: growerMashKg.toFixed(1),
+            growerMashBags,
+            layerMashKg: layerMashKg.toFixed(1),
+            layerMashBags,
+            costChickMash,
+            costGrowerMash,
+            costLayerMash,
+            totalCost
+        };
+
+        // Render UI Data
+        document.getElementById('resWeeks').innerText = `${targetWeek} Weeks (${targetWeek * 7} Days)`;
+        document.getElementById('resTotalFeed').innerText = `${totalFeedKg.toFixed(1)} KG`;
+        document.getElementById('resBags').innerText = `${totalBags25kg} Bags`;
+        document.getElementById('resCumFeed').innerText = `${currentSummary.cumFeedPerBird} KG`;
+
+        document.getElementById('resChickMash').innerText = `${chickMashKg.toFixed(1)} KG (${chickMashBags} bags)`;
+        document.getElementById('resGrowerMash').innerText = `${growerMashKg.toFixed(1)} KG (${growerMashBags} bags)`;
+        document.getElementById('resLayerMash').innerText = `${layerMashKg.toFixed(1)} KG (${layerMashBags} bags)`;
+
+        document.getElementById('costChickMash').innerText = formatCurrency(costChickMash);
+        document.getElementById('costGrowerMash').innerText = formatCurrency(costGrowerMash);
+        document.getElementById('costLayerMash').innerText = formatCurrency(costLayerMash);
+        document.getElementById('resTotalCost').innerText = formatCurrency(totalCost);
+
+        // Display card and scroll
+        const summaryCard = document.getElementById('summaryCard');
+        summaryCard.style.display = 'block';
+        summaryCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function shareWhatsApp() {
+        if (!currentSummary) {
+            calculateSummary();
+            if (!currentSummary) return; 
+        }
+
+        const text = `*Hendrix Layer Rearing Plan*
+---------------------------
+- Birds: ${currentSummary.numBirds.toLocaleString()}
+- Target Duration: Week ${currentSummary.targetWeek} (${currentSummary.targetWeek * 7} Days)
+- Total Feed: ${currentSummary.totalFeedKg} KG (${currentSummary.totalBags25kg} x 25kg bags)
+- Cum. Feed / Bird: ${currentSummary.cumFeedPerBird} KG
+---------------------------
+FEED STAGE QUANTITIES:
+- Chicks Mash (Wks 1-8): ${currentSummary.chickMashKg} KG (${currentSummary.chickMashBags} bags)
+- Grower Mash (Wks 9-16): ${currentSummary.growerMashKg} KG (${currentSummary.growerMashBags} bags)
+- Layer Mash (Wks 17+): ${currentSummary.layerMashKg} KG (${currentSummary.layerMashBags} bags)
+---------------------------
+COST BREAKDOWN:
+- Chicks Mash: ${formatCurrency(currentSummary.costChickMash)}
+- Grower Mash: ${formatCurrency(currentSummary.costGrowerMash)}
+- Layer Mash: ${formatCurrency(currentSummary.costLayerMash)}
+---------------------------
+*TOTAL FEED VALUE: ${formatCurrency(currentSummary.totalCost)}*`;
+
+        const encodedText = encodeURIComponent(text);
+        window.location.href = `whatsapp://send?text=${encodedText}`;
+    }
+
+    document.getElementById('btnGenerate').addEventListener('click', calculateSummary);
+    document.getElementById('btnWhatsApp').addEventListener('click', shareWhatsApp);
+</script>
+
+</body>
+</html>
+
