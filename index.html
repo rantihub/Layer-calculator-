@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -269,9 +269,9 @@
 
         <div class="breakdown-title">Cost Breakdown (25kg Bags @ Price)</div>
         <ul class="breakdown-list">
-            <li><span>Chicks Mash (@ ₦20,500/bag):</span> <strong id="costChickMash">₦0</strong></li>
-            <li><span>Grower Mash (@ ₦18,800/bag):</span> <strong id="costGrowerMash">₦0</strong></li>
-            <li><span>Layer Mash / Pre-Lay (@ ₦19,500/bag):</span> <strong id="costLayerMash">₦0</strong></li>
+            <li><span>Chicks Mash (@ ₦16,000/bag):</span> <strong id="costChickMash">₦0</strong></li>
+            <li><span>Grower Mash (@ ₦13,400/bag):</span> <strong id="costGrowerMash">₦0</strong></li>
+            <li><span>Layer Mash / Pre-Lay (@ ₦13,500/bag):</span> <strong id="costLayerMash">₦0</strong></li>
             <li class="total-row"><span>Total Feed Value (Cost):</span> <strong id="resTotalCost">₦0</strong></li>
         </ul>
 
@@ -282,14 +282,14 @@
 </div>
 
 <script>
-    // Price Constants per 25kg bag (Adjustable if needed)
+    // Updated Price Constants per 25kg bag
     const PRICES = {
-        ChickMash: 20500,
-        GrowerMash: 18800,
-        LayerMash: 19500
+        ChickMash: 16000,
+        GrowerMash: 13400,
+        LayerMash: 13500
     };
 
-    // Digitized Layer Rearing Performance Data (from reference chart)
+    // Digitized Layer Rearing Performance Data
     const LAYER_REARING_DATA = [
         { week: 1, days: "0-7", feedIntakeGDay: 11, cumFeedKg: 0.1, bodyWeightG: 60, stage: "ChickMash" },
         { week: 2, days: "8-14", feedIntakeGDay: 17, cumFeedKg: 0.2, bodyWeightG: 120, stage: "ChickMash" },
@@ -326,7 +326,6 @@
             return;
         }
 
-        // Find closest week entry matching target weight
         let closestWeekEntry = LAYER_REARING_DATA.reduce((prev, curr) => {
             return (Math.abs(curr.bodyWeightG - targetWeight) < Math.abs(prev.bodyWeightG - targetWeight)) ? curr : prev;
         });
@@ -336,7 +335,6 @@
         let chickMashG = 0, growerMashG = 0, layerMashG = 0;
 
         LAYER_REARING_DATA.filter(w => w.week <= targetWeek).forEach(w => {
-            // Weekly feed per bird = daily intake * 7 days
             const weeklyFeedPerBirdG = w.feedIntakeGDay * 7;
             const totalWeeklyFeedG = weeklyFeedPerBirdG * numBirds;
 
@@ -355,21 +353,18 @@
 
         const totalFeedKg = chickMashKg + growerMashKg + layerMashKg;
 
-        // Calculate 25kg bag counts
         const chickMashBags = Math.ceil(chickMashKg / 25);
         const growerMashBags = Math.ceil(growerMashKg / 25);
         const layerMashBags = Math.ceil(layerMashKg / 25);
 
         const totalBags25kg = chickMashBags + growerMashBags + layerMashBags;
 
-        // Calculate Costs
         const costChickMash = chickMashBags * PRICES.ChickMash;
         const costGrowerMash = growerMashBags * PRICES.GrowerMash;
         const costLayerMash = layerMashBags * PRICES.LayerMash;
 
         const totalCost = costChickMash + costGrowerMash + costLayerMash;
 
-        // Save State
         currentSummary = {
             numBirds,
             targetWeight,
@@ -389,7 +384,6 @@
             totalCost
         };
 
-        // Render UI Data
         document.getElementById('resWeeks').innerText = `${targetWeek} Weeks (${targetWeek * 7} Days)`;
         document.getElementById('resTotalFeed').innerText = `${totalFeedKg.toFixed(1)} KG`;
         document.getElementById('resBags').innerText = `${totalBags25kg} Bags`;
@@ -404,7 +398,6 @@
         document.getElementById('costLayerMash').innerText = formatCurrency(costLayerMash);
         document.getElementById('resTotalCost').innerText = formatCurrency(totalCost);
 
-        // Display card and scroll
         const summaryCard = document.getElementById('summaryCard');
         summaryCard.style.display = 'block';
         summaryCard.scrollIntoView({ behavior: 'smooth' });
@@ -445,4 +438,3 @@ COST BREAKDOWN:
 
 </body>
 </html>
-
