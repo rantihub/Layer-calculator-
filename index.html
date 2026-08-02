@@ -279,11 +279,11 @@
             <li><span>Layer Mash / Pre-Lay (Weeks 17+):</span> <strong id="resLayerMash">-</strong></li>
         </ul>
 
-        <div class="breakdown-title">Cost Breakdown (25kg Bags @ Price)</div>
+        <div class="breakdown-title">Cost Breakdown</div>
         <ul class="breakdown-list">
-            <li><span>Chicks Mash (@ ₦16,000/bag):</span> <strong id="costChickMash">₦0</strong></li>
-            <li><span>Grower Mash (@ ₦13,400/bag):</span> <strong id="costGrowerMash">₦0</strong></li>
-            <li><span>Layer Mash / Pre-Lay (@ ₦13,500/bag):</span> <strong id="costLayerMash">₦0</strong></li>
+            <li><span id="labelCostChickMash">Chicks Mash:</span> <strong id="costChickMash">₦0</strong></li>
+            <li><span id="labelCostGrowerMash">Grower Mash:</span> <strong id="costGrowerMash">₦0</strong></li>
+            <li><span id="labelCostLayerMash">Layer Mash / Pre-Lay:</span> <strong id="costLayerMash">₦0</strong></li>
             <li class="total-row"><span>Total Feed Value (Cost):</span> <strong id="resTotalCost">₦0</strong></li>
         </ul>
 
@@ -409,14 +409,21 @@
             totalCost
         };
 
+        // Render Summary Grid Values
         document.getElementById('resWeeks').innerText = `${targetWeeks} Wks (${targetWeeks * 7} Days)`;
         document.getElementById('resWeight').innerText = `${expectedWeight} g`;
         document.getElementById('resTotalFeed').innerText = `${totalFeedKg.toFixed(1)} KG`;
         document.getElementById('resBags').innerText = `${totalBags25kg} Bags`;
 
+        // Render Feed Quantities
         document.getElementById('resChickMash').innerText = `${chickMashKg.toFixed(1)} KG (${chickMashBags} bags)`;
         document.getElementById('resGrowerMash').innerText = `${growerMashKg.toFixed(1)} KG (${growerMashBags} bags)`;
         document.getElementById('resLayerMash').innerText = `${layerMashKg.toFixed(1)} KG (${layerMashBags} bags)`;
+
+        // Render Detailed Price Labels & Cost Breakdown
+        document.getElementById('labelCostChickMash').innerText = `Chicks Mash (${chickMashBags} bags @ ${formatCurrency(PRICES.ChickMash)}/bag):`;
+        document.getElementById('labelCostGrowerMash').innerText = `Grower Mash (${growerMashBags} bags @ ${formatCurrency(PRICES.GrowerMash)}/bag):`;
+        document.getElementById('labelCostLayerMash').innerText = `Layer Mash / Pre-Lay (${layerMashBags} bags @ ${formatCurrency(PRICES.LayerMash)}/bag):`;
 
         document.getElementById('costChickMash').innerText = formatCurrency(costChickMash);
         document.getElementById('costGrowerMash').innerText = formatCurrency(costGrowerMash);
@@ -439,7 +446,7 @@
 - Birds: ${currentSummary.numBirds.toLocaleString()}
 - Target Duration: Week ${currentSummary.targetWeeks} (${currentSummary.targetWeeks * 7} Days)
 - Target Weight: ${currentSummary.expectedWeight}g
-- Total Feed: ${currentSummary.totalFeedKg} KG (${currentSummary.totalBags25kg} x 25kg bags)
+- Total Feed: ${currentSummary.totalFeedKg} KG (${currentSummary.totalBags25kg} bags)
 - Cum. Feed / Bird: ${currentSummary.cumFeedPerBird} KG
 ---------------------------
 FEED STAGE QUANTITIES:
@@ -448,9 +455,9 @@ FEED STAGE QUANTITIES:
 - Layer Mash (Wks 17+): ${currentSummary.layerMashKg} KG (${currentSummary.layerMashBags} bags)
 ---------------------------
 COST BREAKDOWN:
-- Chicks Mash: ${formatCurrency(currentSummary.costChickMash)}
-- Grower Mash: ${formatCurrency(currentSummary.costGrowerMash)}
-- Layer Mash: ${formatCurrency(currentSummary.costLayerMash)}
+- Chicks Mash (${currentSummary.chickMashBags} bags @ ${formatCurrency(PRICES.ChickMash)}/bag): ${formatCurrency(currentSummary.costChickMash)}
+- Grower Mash (${currentSummary.growerMashBags} bags @ ${formatCurrency(PRICES.GrowerMash)}/bag): ${formatCurrency(currentSummary.costGrowerMash)}
+- Layer Mash (${currentSummary.layerMashBags} bags @ ${formatCurrency(PRICES.LayerMash)}/bag): ${formatCurrency(currentSummary.costLayerMash)}
 ---------------------------
 *TOTAL FEED VALUE: ${formatCurrency(currentSummary.totalCost)}*`;
 
@@ -458,12 +465,10 @@ COST BREAKDOWN:
         window.location.href = `whatsapp://send?text=${encodedText}`;
     }
 
-    // Dynamic listener on week duration input
     document.getElementById('targetWeeks').addEventListener('input', syncBodyWeight);
     document.getElementById('btnGenerate').addEventListener('click', calculateSummary);
     document.getElementById('btnWhatsApp').addEventListener('click', shareWhatsApp);
 
-    // Initial sync on load
     syncBodyWeight();
 </script>
 
