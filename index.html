@@ -97,14 +97,8 @@
             margin-bottom: 24px;
         }
 
-        @media (min-width: 480px) {
-            .btn-group {
-                flex-direction: row;
-            }
-        }
-
         button {
-            flex: 1;
+            width: 100%;
             padding: 12px;
             border: none;
             border-radius: 6px;
@@ -130,6 +124,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
+            margin-top: 20px;
         }
 
         .summary-card {
@@ -247,7 +242,6 @@
 
     <div class="btn-group">
         <button class="btn-calc" id="btnGenerate">Generate Detailed Summary</button>
-        <button class="btn-whatsapp" id="btnWhatsApp">Share Summary via WhatsApp</button>
     </div>
 
     <div class="summary-card" id="summaryCard">
@@ -277,6 +271,7 @@
             <li><span>Chicks Mash (Weeks 1-8):</span> <strong id="resChickMash">-</strong></li>
             <li><span>Grower Mash (Weeks 9-16):</span> <strong id="resGrowerMash">-</strong></li>
             <li><span>Layer Mash / Pre-Lay (Weeks 17+):</span> <strong id="resLayerMash">-</strong></li>
+            <li class="total-row"><span>Total Feed Bags Required:</span> <strong id="resTotalQuantityBags">-</strong></li>
         </ul>
 
         <div class="breakdown-title">Cost Breakdown</div>
@@ -290,6 +285,9 @@
         <div class="note">
             * Calculations reflect cumulative intake per bird up to the specified week duration. Bag counts are rounded up to the nearest whole 25kg bag per feeding stage.
         </div>
+
+        <!-- Repositioned WhatsApp button at bottom of summary -->
+        <button class="btn-whatsapp" id="btnWhatsApp">Share Summary via WhatsApp</button>
     </div>
 </div>
 
@@ -415,10 +413,11 @@
         document.getElementById('resTotalFeed').innerText = `${totalFeedKg.toFixed(1)} KG`;
         document.getElementById('resBags').innerText = `${totalBags25kg} Bags`;
 
-        // Render Feed Quantities
+        // Render Feed Stage Quantities
         document.getElementById('resChickMash').innerText = `${chickMashKg.toFixed(1)} KG (${chickMashBags} bags)`;
         document.getElementById('resGrowerMash').innerText = `${growerMashKg.toFixed(1)} KG (${growerMashBags} bags)`;
         document.getElementById('resLayerMash').innerText = `${layerMashKg.toFixed(1)} KG (${layerMashBags} bags)`;
+        document.getElementById('resTotalQuantityBags').innerText = `${totalBags25kg} Bags`;
 
         // Render Detailed Price Labels & Cost Breakdown
         document.getElementById('labelCostChickMash').innerText = `Chicks Mash (${chickMashBags} bags @ ${formatCurrency(PRICES.ChickMash)}/bag):`;
@@ -453,6 +452,7 @@ FEED STAGE QUANTITIES:
 - Chicks Mash (Wks 1-8): ${currentSummary.chickMashKg} KG (${currentSummary.chickMashBags} bags)
 - Grower Mash (Wks 9-16): ${currentSummary.growerMashKg} KG (${currentSummary.growerMashBags} bags)
 - Layer Mash (Wks 17+): ${currentSummary.layerMashKg} KG (${currentSummary.layerMashBags} bags)
+- TOTAL BAGS: ${currentSummary.totalBags25kg} Bags
 ---------------------------
 COST BREAKDOWN:
 - Chicks Mash (${currentSummary.chickMashBags} bags @ ${formatCurrency(PRICES.ChickMash)}/bag): ${formatCurrency(currentSummary.costChickMash)}
